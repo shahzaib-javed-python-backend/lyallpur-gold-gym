@@ -38,4 +38,7 @@ urlpatterns = [
     path('members/add/', views.member_add, name='member_add'),
     path('members/', views.member_list, name='member_list'),
     path('members/<int:member_id>/delete/', views.member_delete, name='member_delete'),
+    path('api/plans/', views.api_plans_list, name='api_plans_list'),
+    path('api/expiring-members/', views.api_expiring_members, name='api_expiring_members'),
+    path('api/enquiry-ai-update/', views.api_enquiry_ai_update, name='api_enquiry_ai_update'),
 ]

@@ -12,6 +12,9 @@ class Enquiry(models.Model):
 	gender = models.CharField(max_length=20, blank=True)
 	message = models.TextField()
 	status = models.CharField(max_length=20, default='New')
+	lead_score = models.CharField(max_length=20, blank=True, null=True)
+	ai_reply = models.TextField(blank=True, null=True)
+	requires_human = models.BooleanField(default=False)
 	created_at = models.DateTimeField(auto_now_add=True)
 
 	class Meta:

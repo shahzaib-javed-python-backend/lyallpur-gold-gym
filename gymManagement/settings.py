@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 import os
+import shutil
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -21,19 +22,33 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-vtcitdgtl!lw7c_=&evoycn5#i%20=^-dumfa6a6b1fk!fk-82'
+SECRET_KEY = os.environ.get(
+    'DJANGO_SECRET_KEY',
+    'django-insecure-vtcitdgtl!lw7c_=&evoycn5#i%20=^-dumfa6a6b1fk!fk-82',
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DJANGO_DEBUG', 'True').lower() == 'true'
 
 ALLOWED_HOSTS = [
     '127.0.0.1',
     'localhost',
+    'host.docker.internal',
     '.vercel.app',
 ]
 
 if os.environ.get('VERCEL_URL'):
     ALLOWED_HOSTS.append(os.environ['VERCEL_URL'])
+
+# n8n integration
+N8N_ENQUIRY_WEBHOOK_URL = os.environ.get(
+    'N8N_ENQUIRY_WEBHOOK_URL',
+    'http://localhost:5678/webhook-test/gym-enquiry',
+)
+GYM_INTERNAL_API_KEY = os.environ.get(
+    'GYM_INTERNAL_API_KEY',
+    'dev-secret-key',
+)
 
 
 # Application definition
@@ -81,10 +96,17 @@ WSGI_APPLICATION = 'gymManagement.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
+database_path = BASE_DIR / 'db.sqlite3'
+if os.environ.get('VERCEL'):
+    database_path = Path('/tmp/db.sqlite3')
+    source_database = BASE_DIR / 'db.sqlite3'
+    if not database_path.exists() and source_database.exists():
+        shutil.copy2(source_database, database_path)
+
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': database_path,
     }
 }
 
